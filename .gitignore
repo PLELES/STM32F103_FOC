@@ -1,0 +1,32 @@
+# Keil build outputs (keep vendor libraries under Drivers/)
+/MDK-ARM/STM32F103_FOC/
+/MDK-ARM/Objects/
+/MDK-ARM/Listings/
+*.axf
+*.elf
+*.hex
+*.bin
+*.o
+*.obj
+*.d
+*.crf
+*.lnp
+*.map
+*.lst
+*.htm
+*.build_log.htm
+
+# Per-user IDE state
+*.uvguix.*
+*.uvgui.*
+*.uvopt
+*.uvproj.bak
+*.uvoptx.bak
+/.vs/
+
+# Temporary files
+*.tmp
+*.bak
+*~
+Thumbs.db
+.DS_Store

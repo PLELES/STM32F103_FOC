@@ -1,0 +1,7 @@
+# Preserve binary documents and bundled vendor libraries byte for byte.
+*.pdf binary
+*.lib binary
+*.a binary
+*.png binary
+*.jpg binary
+*.jpeg binary
