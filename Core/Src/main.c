@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "driver_as5600.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -47,7 +47,15 @@ I2C_HandleTypeDef hi2c2;
 TIM_HandleTypeDef htim2;
 
 /* USER CODE BEGIN PV */
-
+/* 保留电流采样变量供已有模块引用，当前不启动 ADC 采样。 */
+volatile uint16_t adc_current_raw_a = 0;
+volatile uint16_t adc_current_raw_b = 0;
+volatile uint32_t adc_injected_count = 0;
+/* 在 Keil 观察窗口查看通信状态及带正负的累计机械角。 */
+volatile uint8_t as5600_init_ok = 0;
+volatile uint8_t as5600_read_ok = 0;
+volatile float mechanical_angle_rad = 0.0f;
+volatile float mechanical_angle_deg = 0.0f;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -98,7 +106,10 @@ int main(void)
   MX_I2C2_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-
+  /* 仅验证编码器读取，驱动板保持关闭，不启动 PWM 和 ADC。 */
+  HAL_GPIO_WritePin(MOTOR_EN_GPIO_Port, MOTOR_EN_Pin, GPIO_PIN_RESET);
+  HAL_Delay(10);
+  as5600_init_ok = as5600Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -108,6 +119,14 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    mechanical_angle_rad = as5600GetShaftAngle();
+    /* 累计角度允许负值，使用驱动状态判断通信是否成功。 */
+    as5600_read_ok = as5600_angle_valid;
+    if (as5600_read_ok)
+    {
+      mechanical_angle_deg = mechanical_angle_rad * (360.0f / 6.28318530718f);
+    }
+    HAL_Delay(10);
   }
   /* USER CODE END 3 */
 }
@@ -235,7 +254,7 @@ static void MX_I2C2_Init(void)
 
   /* USER CODE END I2C2_Init 1 */
   hi2c2.Instance = I2C2;
-  hi2c2.Init.ClockSpeed = 100000;
+  hi2c2.Init.ClockSpeed = 400000;
   hi2c2.Init.DutyCycle = I2C_DUTYCYCLE_2;
   hi2c2.Init.OwnAddress1 = 0;
   hi2c2.Init.AddressingMode = I2C_ADDRESSINGMODE_7BIT;
@@ -360,7 +379,18 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
+{
+  if (hadc->Instance == ADC1)
+  {
+    /* Rank 1: PB0 / M0_OUT1_CS; rank 2: PB1 / M0_OUT2_CS. */
+    adc_current_raw_a = (uint16_t)HAL_ADCEx_InjectedGetValue(
+        hadc, ADC_INJECTED_RANK_1);
+    adc_current_raw_b = (uint16_t)HAL_ADCEx_InjectedGetValue(
+        hadc, ADC_INJECTED_RANK_2);
+    adc_injected_count++;
+  }
+}
 /* USER CODE END 4 */
 
 /**
