@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "driver_as5600.h"
+#include "BLDCMotor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -48,14 +49,12 @@ TIM_HandleTypeDef htim2;
 
 /* USER CODE BEGIN PV */
 /* 保留电流采样变量供已有模块引用，当前不启动 ADC 采样。 */
-volatile uint16_t adc_current_raw_a = 0;
-volatile uint16_t adc_current_raw_b = 0;
+volatile uint16_t adcCurrentRawA = 0;
+volatile uint16_t adcCurrentRawB = 0;
 volatile uint32_t adc_injected_count = 0;
 /* 在 Keil 观察窗口查看通信状态及带正负的累计机械角。 */
-volatile uint8_t as5600_init_ok = 0;
-volatile uint8_t as5600_read_ok = 0;
-volatile float mechanical_angle_rad = 0.0f;
-volatile float mechanical_angle_deg = 0.0f;
+volatile float mechanicalAngleRad = 0.0f;
+volatile float mechanicalAngleDeg = 0.0f;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -109,7 +108,15 @@ int main(void)
   /* 仅验证编码器读取，驱动板保持关闭，不启动 PWM 和 ADC。 */
   HAL_GPIO_WritePin(MOTOR_EN_GPIO_Port, MOTOR_EN_Pin, GPIO_PIN_RESET);
   HAL_Delay(10);
-  as5600_init_ok = as5600Init();
+  as5600Init();
+  supplyVoltage = 12.0f;
+  voltageLimit = 1.0f;
+  alignVoltage = 1.0f;
+  Motor_init();
+  Motor_initFOC(0.0f, UNKNOWN);
+  PID_init();
+
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -117,16 +124,9 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
-
     /* USER CODE BEGIN 3 */
-    mechanical_angle_rad = as5600GetShaftAngle();
+    mechanicalAngleRad = as5600GetShaftAngle();
     /* 累计角度允许负值，使用驱动状态判断通信是否成功。 */
-    as5600_read_ok = as5600_angle_valid;
-    if (as5600_read_ok)
-    {
-      mechanical_angle_deg = mechanical_angle_rad * (360.0f / 6.28318530718f);
-    }
-    HAL_Delay(10);
   }
   /* USER CODE END 3 */
 }
@@ -384,9 +384,9 @@ void HAL_ADCEx_InjectedConvCpltCallback(ADC_HandleTypeDef *hadc)
   if (hadc->Instance == ADC1)
   {
     /* Rank 1: PB0 / M0_OUT1_CS; rank 2: PB1 / M0_OUT2_CS. */
-    adc_current_raw_a = (uint16_t)HAL_ADCEx_InjectedGetValue(
+    adcCurrentRawA = (uint16_t)HAL_ADCEx_InjectedGetValue(
         hadc, ADC_INJECTED_RANK_1);
-    adc_current_raw_b = (uint16_t)HAL_ADCEx_InjectedGetValue(
+    adcCurrentRawB = (uint16_t)HAL_ADCEx_InjectedGetValue(
         hadc, ADC_INJECTED_RANK_2);
     adc_injected_count++;
   }

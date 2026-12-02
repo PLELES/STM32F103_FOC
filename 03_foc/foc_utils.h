@@ -3,15 +3,12 @@
 
 #include <math.h>
 
-/******************************************************************************/
-// sign function
 #define _sign(a) ( ( (a) < 0 )  ?  -1   : ( (a) > 0 ) )
 #define _round(x) ((x)>=0?(long)((x)+0.5):(long)((x)-0.5))
 #define _constrain(amt,low,high) ((amt)<(low)?(low):((amt)>(high)?(high):(amt)))
 #define _sqrt(a) (_sqrtApprox(a))
 #define _isset(a) ( (a) != (NOT_SET) )
 
-// utility defines
 #define _2_SQRT3 1.15470053838f
 #define _SQRT3 1.73205080757f
 #define _1_SQRT3 0.57735026919f
@@ -26,34 +23,30 @@
 #define _PI_6 0.52359877559f
 
 #define NOT_SET -12345
-/******************************************************************************/
-// dq current structure 
-typedef struct 
+
+typedef struct
 {
 	float d;
 	float q;
 } DQCurrent_s;
-// phase current structure 
-typedef struct 
+
+typedef struct
 {
 	float a;
 	float b;
 	float c;
 } PhaseCurrent_s;
-// dq voltage structs
-typedef struct 
+
+typedef struct
 {
 	float d;
 	float q;
 } DQVoltage_s;
-/******************************************************************************/
+
 float _sin(float a);
 float _cos(float a);
 float _normalizeAngle(float angle);
-float _electricalAngle(float shaft_angle, int pole_pairs);
+float _electricalAngle(float shaftAngle, int polePairs);
 float _sqrtApprox(float number);
-/******************************************************************************/
-
 
 #endif
-

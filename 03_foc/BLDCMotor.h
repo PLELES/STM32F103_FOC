@@ -1,34 +1,28 @@
 #ifndef BLDCMotor_H
 #define BLDCMotor_H
 
-/******************************************************************************/
-/**
- *  Direction structure
- */
 typedef enum
 {
-    CW      = 1,  //clockwise
-    CCW     = -1, // counter clockwise
-    UNKNOWN = 0   //not yet known or invalid state
+    CW      = 1,
+    CCW     = -1,
+    UNKNOWN = 0
 } Direction;
 
-/******************************************************************************/
-extern long sensor_direction;
-extern float voltage_power_supply;
-extern float voltage_limit;
-extern float voltage_sensor_align;
-extern int  pole_pairs;
-extern unsigned long open_loop_timestamp;
-extern float velocity_limit;
-extern float current_limit;
+extern long sensorDirection;
+extern float supplyVoltage;
+extern float voltageLimit;
+extern float alignVoltage;
+extern int  polePairs;
+extern unsigned long openLoopTimestamp;
+extern float velocityLimit;
+extern float currentLimit;
 extern float target;
-/******************************************************************************/
+
 void Motor_init(void);
-void Motor_initFOC(float zero_electric_offset, Direction _sensor_direction);
+void Motor_initFOC(float zeroElectricOffset, Direction sensorDir);
 void loopFOC(void);
-void move(float new_target);
-void setPhaseVoltage(float Uq, float Ud, float angle_el);
-float Speed_compute(float angle,uint8_t set_0);
-/******************************************************************************/
+void move(float newTarget);
+void setPhaseVoltage(float uq, float ud, float angleEl);
+float Speed_compute(float angle,uint8_t reset);
 
 #endif

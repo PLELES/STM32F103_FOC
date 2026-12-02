@@ -1,19 +1,16 @@
 #ifndef LOWPASS_FILTER_H
 #define LOWPASS_FILTER_H
 
-/******************************************************************************/
-typedef struct 
+typedef struct
 {
-	float Tf; //!< Low pass filter time constant
-	float y_prev; //!< filtered value in previous execution step 
-	unsigned long timestamp_prev;  //!< Last execution timestamp
+	float timeConstant;
+	float prevOutput;
+	unsigned long prevTimestamp;
 } LowPassFilter;
 
-extern LowPassFilter  LPF_current_q,LPF_current_d,LPF_velocity;
-/******************************************************************************/
+extern LowPassFilter  currentFilterQ,currentFilterD,velocityFilter;
+
 void LPF_init(void);
-float LPFoperator(LowPassFilter* LPF,float x);
-/******************************************************************************/
+float LPFoperator(LowPassFilter* filter,float x);
 
 #endif
-
