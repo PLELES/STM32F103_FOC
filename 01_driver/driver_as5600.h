@@ -29,7 +29,7 @@ extern volatile uint8_t as5600_angle_valid;
  * 通信失败返回 -1.0f，使用前应检查返回值是否大于等于零。
  * 不进行零点校准、方向修正或多圈累计。
  * 在主循环中调用，不要放入高优先级电机控制中断。 */
-float as5600GetAngle(void);
+float as5600GetRawAngle(void);
 
 /* 获取带正负的累计机械角，单位：弧度。
  * 初始化后的首次有效读取为零点，原始计数增加方向为正方向。

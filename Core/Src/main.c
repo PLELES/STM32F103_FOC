@@ -22,7 +22,6 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "driver_as5600.h"
-#include "BLDCMotor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -104,17 +103,17 @@ int main(void)
   MX_ADC1_Init();
   MX_I2C2_Init();
   MX_TIM2_Init();
+  /*启动三路PWM*/
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2);
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
+
   /* USER CODE BEGIN 2 */
   /* 仅验证编码器读取，驱动板保持关闭，不启动 PWM 和 ADC。 */
   HAL_GPIO_WritePin(MOTOR_EN_GPIO_Port, MOTOR_EN_Pin, GPIO_PIN_RESET);
   HAL_Delay(10);
   as5600Init();
-  supplyVoltage = 12.0f;
-  voltageLimit = 1.0f;
-  alignVoltage = 1.0f;
-  Motor_init();
-  Motor_initFOC(0.0f, UNKNOWN);
-  PID_init();
+  /* 暂停原 03_foc 控制流程，当前仅保留编码器读取。 */
 
 
   /* USER CODE END 2 */

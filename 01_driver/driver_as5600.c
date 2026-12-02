@@ -34,7 +34,7 @@ uint8_t as5600Init(void)
     return status == HAL_OK ? 1U : 0U;
 }
 
-float as5600GetAngle(void)
+float as5600GetRawAngle(void)
 {
     uint16_t raw_angle;
     if (!as5600ReadAngle(&raw_angle)) return -1.0f;
